@@ -12,7 +12,10 @@ jobs:
       - name: Vérifier la clé publique du serveur SFTP, sans identifiant
         run: |
           set -euo pipefail
-          ssh-keyscan -T 10 -t ed25519 ftp.cluster129.hosting.ovh.net > "$RUNNER_TEMP/ovh-host"
-          fingerprint=$(ssh-keygen -lf "$RUNNER_TEMP/ovh-host" | awk '{print $2}')
+          host=ftp.cluster129.hosting.ovh.net
+          python -c "import socket; s=socket.create_connection(('$host',22),8); s.settimeout(8); print('Accueil SFTP:',s.recv(120).decode().strip()); s.close()"
+          ssh-keyscan -4 -T 10 -t ed25519 "$host" > "$RUNNER_TEMP/ovh-host"
+          ssh-keygen -lf "$RUNNER_TEMP/ovh-host"
+          fingerprint=$(ssh-keygen -lf "$RUNNER_TEMP/ovh-host" | awk '{print $2}' | sort -u)
           test "$fingerprint" = 'SHA256:xhieLplnoEvvl7+a8sq8wLCh/bvOQvQFlVewi+fK2og'
           echo 'OVH : le serveur SFTP répond avec la clé attendue.'
