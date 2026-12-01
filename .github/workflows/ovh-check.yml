@@ -9,12 +9,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
-      - name: Tester la connexion chiffrée, sans identifiant
+      - name: Vérifier la clé publique du serveur SFTP, sans identifiant
         run: |
-          python - <<'PY'
-          import ftplib, ssl
-          with ftplib.FTP_TLS(context=ssl.create_default_context(), timeout=12) as ftp:
-              ftp.connect('ftp.cluster129.hosting.ovh.net', 21)
-              ftp.auth()
-              print('OVH : connexion FTP chiffrée validée.')
-          PY
+          set -euo pipefail
+          ssh-keyscan -T 10 -t ed25519 ftp.cluster129.hosting.ovh.net > "$RUNNER_TEMP/ovh-host"
+          fingerprint=$(ssh-keygen -lf "$RUNNER_TEMP/ovh-host" | awk '{print $2}')
+          test "$fingerprint" = 'SHA256:xhieLplnoEvvl7+a8sq8wLCh/bvOQvQFlVewi+fK2og'
+          echo 'OVH : le serveur SFTP répond avec la clé attendue.'
