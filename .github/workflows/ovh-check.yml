@@ -1,0 +1,20 @@
+name: Vérification du transfert OVH
+on:
+  push:
+    branches: [ops/verification-ovh-f4f855b]
+permissions: {}
+jobs:
+  verifier:
+    if: github.actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Tester la connexion chiffrée, sans identifiant
+        run: |
+          python - <<'PY'
+          import ftplib, ssl
+          with ftplib.FTP_TLS(context=ssl.create_default_context(), timeout=12) as ftp:
+              ftp.connect('ftp.cluster129.hosting.ovh.net', 21)
+              ftp.auth()
+              print('OVH : connexion FTP chiffrée validée.')
+          PY
